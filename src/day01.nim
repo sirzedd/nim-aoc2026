@@ -1,30 +1,45 @@
-import common
+import common, algorithm
+import tables, os, sequtils, sugar
 
-type Data* = object
-  counts*: array[1000, int]  ## crates per ID
-  maxCount*: int
 
-proc parse*(input: string): Data =
-  var n = -1
-  for i in 0 .. input.len:
-    if i < input.len and input[i] in Digits:
-      n = max(n, 0) * 10 + ord(input[i]) - ord('0')
-    elif n >= 0:
-      inc result.counts[n]
-      result.maxCount = max(result.maxCount, result.counts[n])
-      n = -1
 
-proc pick*(d: Data, start, step: int, k = 3): seq[int] =
-  ## The first `k` IDs going through crate counts from `start` by `step`.
-  var c = start
-  while result.len < k and c in 1 .. d.maxCount:
-    for id, n in d.counts:
-      if n == c and result.len < k: result.add id
-    c += step
+proc parse(sample: string): CountTable[float] = 
+  let lines = sample
+        .splitLines
+        .filterIt(it.len() > 0)
+  var table: CountTable[float]
+  for l in lines: 
+    table.inc(l.parseFloat, 1)
+  table.sort()
+  return table
 
-proc part1*(d: Data): int = prod(d.pick(d.maxCount, -1))
 
-proc part2*(d: Data): int = prod(d.pick(1, 1))
+
+proc part1(table: CountTable[float]): string =
+  let total = table
+    .pairs
+    .toSeq
+    .sortedByIt(it[1])
+    .reversed()
+    .mapIt(it[0])[0..2]
+    .prod()
+    .toInt 
+
+  return $total
+
+proc part2(table: CountTable[float]): string =
+  let total = table
+    .pairs
+    .toSeq
+    .sortedByIt(it[1])
+    .mapIt(it[0])[0..2]
+    .prod()
+    .toInt 
+
+  return $total
+
+proc fileToString(file: string): string = 
+  return file.readFile()
 
 when isMainModule:
   import std/unittest
@@ -55,6 +70,8 @@ when isMainModule:
 
   test "part 1":
     check $part1(parse(sample1)) == "186276"
+    echo $part1(parse(fileToString("resources/day01.txt")))
 
   test "part 2":
     check $part2(parse(sample1)) == "193050"
+    echo $part2(parse(fileToString("resources/day01.txt")))
