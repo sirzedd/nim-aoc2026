@@ -7,7 +7,6 @@ proc parse(sample: string): string =
   return sample
 
 proc sortSample(sample: string): string = 
-  echo "Before ", sample
   proc colorSortCmp(a, b: char): int = 
     let priority = proc(c: char): int = 
       case c
@@ -24,7 +23,6 @@ proc sortSample(sample: string): string =
 
   var sampleSort = sample.toSeq()  
   sampleSort.sort(colorSortCmp)
-  echo "After ", sampleSort
   return sampleSort.join("")
 
 
@@ -58,12 +56,6 @@ proc fileToString(file: string): string =
 
 when isMainModule:
   import std/unittest
-
-
-
-  const sample1 = """
-roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
-"""
 
   test "part 1":
     check $part1(parse("obbvb")) == "16"
