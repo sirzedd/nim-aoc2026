@@ -84,11 +84,11 @@ proc checkRotatedSquare(sample: Grid, ridx, cidx: int): int =
         var v2 = Vector(x: x, y: y)
         var v3 = Vector(x: v2.x + (max(v2.y, v1.y) - min(v2.y, v1.y)), y: v2.y - (max(v2.x, v1.x) - min(v2.x, v1.x)))
         # echo "guess v3 ", $v3
-        if v3.y < sample.len and v3.y >= 0 and v3.x < sample[0].len and v3.x > 0 and sample[v3.y][v3.x] == '#':
-          echo "v3 ", $v3
+        if v3.y < sample.len and v3.y >= 0 and v3.x < sample[0].len and v3.x >= 0 and sample[v3.y][v3.x] == '#':
+          #echo "v3 ", $v3
           var v4 = Vector(x: v3.x - (max(v3.y, v2.y) - min(v3.y, v2.y)), y: v3.y - (max(v3.x, v2.x) - min(v3.x, v2.x)))
           # echo "guess v4 ", $v4
-          if v4.y < sample.len and v4.y >= 0 and v4.x < sample[0].len and v4.x > 0 and sample[v4.y][v4.x] == '#':
+          if v4.y < sample.len and v4.y >= 0 and v4.x < sample[0].len and v4.x >= 0 and sample[v4.y][v4.x] == '#':
             total += 1
           else: 
             continue
@@ -172,7 +172,7 @@ when isMainModule:
   #######
   #######"""
   test "part 2":
-    # check $part2(parse(sample1)) == "1"
-    # check $part2(parse(sample2)) == "5"
+    check $part2(parse(sample1)) == "1"
+    check $part2(parse(sample2)) == "5"
     check $part2(parse(sample3)) == "196"
-    #echo $part2(fileToString("resources/day02.txt"))
+    echo $part2(parse(fileToString("resources/day03.txt")))
