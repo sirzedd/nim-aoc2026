@@ -79,9 +79,9 @@ proc part1(sample: seq[Barcode]): string =
 
   return $total
 
-proc part2(sample: seq[Barcode]): string =
+proc part2(sample: Barcode): string =
 
-  return ""
+  return $testBarcode(sample)
 
 proc fileToString(file: string): string = 
   return file.readFile()
@@ -120,10 +120,24 @@ when isMainModule:
     check $testBarcode(s5) == "1"
     check $testBarcode(s6) == "1"
     check $part1(parse(sample1)) == "16"
-    echo $part1(parse(fileToString("resources/day03.txt")))
+    echo $part1(parse(fileToString("resources/day04.txt")))
 
-#  test "part 2":
-#    check $part2(parse(sample1)) == "1"
-#    check $part2(parse(sample2)) == "5"
-#    check $part2(parse(sample3)) == "196"
-#    echo $part2(parse(fileToString("resources/day03.txt")))
+
+  sample1 = """
+    rro??
+    ?g
+    ?g???
+    ??r?????
+    ??g?
+    ??
+    yy?v?o
+    ???v
+    b?g??
+    ?y??v?or
+    ????r?o
+    ??
+    ?????
+    ?r??v?r"""
+  test "part 2":
+    check $part2(parse(sample1).join) == "16"
+    echo $part2(parse(fileToString("resources/day04.txt")).join)
