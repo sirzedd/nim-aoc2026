@@ -124,8 +124,7 @@ proc totalCommands(display: BiggestInt, commands: seq[Command], numberPressed: b
 
   return display
 
-var cmdMap = initTable[string, HashSet[string]]()
-
+var queued = initHashSet[string]()
 
 proc applyCommand(display: string, s: Command): string =
   var newDisplay: string
@@ -138,10 +137,7 @@ proc applyCommand(display: string, s: Command): string =
     else:
       newDisplay = d[0..^2]
   elif s.contains("*"):
-    if ($display).len() == 4:
-      newDisplay = $display
-    else:
-      newDisplay = $(display.parseInt * s.replace("*","").parseBiggestInt)
+    newDisplay = $(display.parseInt * s.replace("*","").parseBiggestInt)
   elif s.contains("/"):
     if display.parseInt == 0:
       newDisplay = "0"
@@ -158,17 +154,11 @@ proc applyCommand(display: string, s: Command): string =
       newDisplay = s
     else:
       newDisplay = $display & s
-  else:
-    echo "PANIC ", s, " display ", $display
-  if newDisplay.len() >= 5 or newDisplay == display:
-    let d = "Nothing to do here"
+  if newDisplay.len() >= 5:
     return display
 
-  cmdMap.mgetOrPut(newDisplay, initHashSet[string]()).incl(display)
-  cmdMap.mgetOrPut(display, initHashSet[string]()).incl(newDisplay)
   return newDisplay
 
-var queued = initHashSet[string]()
 
 proc figureOutDigits(display: string, commands: seq[Command]): string = 
   var queue = @[display]
@@ -176,15 +166,15 @@ proc figureOutDigits(display: string, commands: seq[Command]): string =
     let next = queue.pop()
     for i, c in commands:
       let newDisplay = next.applyCommand(c)
-      if display != newDisplay and not queued.contains(newDisplay):
+      if not queued.contains(newDisplay):
         queue.add(newDisplay)
         queued.incl(newDisplay)
       
   # var last = cmdMap.filterIt(not it.values.isEmpty)
-  var populated = toSeq(cmdMap.pairs).filterIt(it[1].len > 0)
-  var allValues = populated.mapIt(it[0].parseBiggestInt).sorted
-  #echo "remaining ", allValues
-  return $(allValues.sum)
+  # var populated = toSeq(cmdMap.pairs)
+#  var allValues = queued.mapIt(it.parseInt).sorted
+#  echo "remaining ", allValues
+  return $(queued.mapIt(it.parseInt).sum)
 
 
 proc part1(sample: Commands): string =
@@ -193,15 +183,12 @@ proc part1(sample: Commands): string =
   return $(s.deduplicate.sum)
 
 proc part2(sample: Commands): string =
+  queued = initHashSet[string]()
   let total = $figureOutDigits("0", sample)
-  cmdMap.clear()
   return total
 
 proc fileToString(file: string): string = 
   return file.readFile()
-
-proc rt() =
-  cmdMap.clear()
 
 when isMainModule:
   import std/unittest
@@ -216,6 +203,7 @@ when isMainModule:
 #    check doCommand(101, "1->8") == 808
 #    check doCommand(0, "0->8") == 8
 #    check doCommand(123, "oct") == 173
+#    check doCommand(173, "oct") == 255
 #    check doCommand(173, "oct") == 255
 #    check doCommand(0, "bksp") == 0
 #    check doCommand(10, "bksp") == 1
@@ -234,6 +222,11 @@ when isMainModule:
 #    check applyCommand("101", "1->8") == "808"
 #    check applyCommand("0", "0->8") == "8"
 #    check applyCommand("9", "0->8") == "9"
+#    check applyCommand("889", "8->9") == "999"
+    check applyCommand("1111", "1->9") == "9999"
+    check applyCommand("9999", "9->1") == "1111"
+    check applyCommand("0", "0->1") == "1"
+    check applyCommand("1000", "*2") == "2000"
 #    check applyCommand("9999", "oct") == "9999"
 #    check applyCommand("173", "oct") == "255"
 #    check applyCommand("0", "bksp") == "0"
@@ -241,20 +234,34 @@ when isMainModule:
 #    check applyCommand("1", "bksp") == "0"
 #    check applyCommand("118", "/7") == "16"
 #    check applyCommand("17", "/7") == "2"
+    check applyCommand("19", "/2") == "9"
+    check applyCommand("19", "*9") == "171"
+#    check applyCommand("0", "/2") == "0"
 #    check applyCommand("9999", "*7") == "9999"
 #    check applyCommand("9999", "7") == "9999"
 #    check applyCommand("9999", "/2") == "4999"
 #
 #    check applyCommand("5000", "*2") == "5000"
-    check applyCommand("4095", "oct") == "7777"
-    check applyCommand("4096", "oct") == "4096"
+#    check applyCommand("4095", "oct") == "7777"
+#    check applyCommand("4096", "oct") == "4096"
 #    check applyCommand("0", "7") == "7"
 #    check applyCommand("0", "1234") == "1234"
 #    check applyCommand("1234", "1234") == "1234"
 #    check $part2(parse("[9]")) == "11106"
+
+    check $part2(parse("[1234]")) == "1234"
+    check $part2(parse("[1] [2] [bksp]")) == "28065"
+#    check $part2(parse("[1] [0->1] [bksp]")) == "1234" #?
+#    check $part2(parse("[9] [bksp]")) == "11106" #?
+#    check $part2(parse("[9] [oct]")) == "518259" #?
+#    check $part2(parse("[9] [*9]")) == "68985" #?
+#    check $part2(parse("[5]")) == "6170"
 #    check $part2(parse("[0] [1] [2] [3] [4] [5] [6] [7] [8] [9]")) == "49995000"
+#    check $part2(parse("[5] [5->4]")) == "25506"
+#    check $part2(parse("[1] [*2]")) == "249923"
     check $part2(parse(s1)) == "35332647"
-#    echo $part2(parse(fileToString("resources/day04.txt")).join)
+    var theSample = fileToString("resources/day05.txt")
+    echo $part2(parse(theSample.join))
 
   # 35332647
   # 19407419
